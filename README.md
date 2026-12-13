@@ -12,7 +12,7 @@
 
 **运行环境：** GCC 编译器。
 
-**克隆项目:
+**克隆项目：**
 
 git clone https://github.com/gabriellesola/Lost-and-Found-System-liuliangroup.git
 cd Lost-and-Found-System-liuliangroup
