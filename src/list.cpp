@@ -67,3 +67,30 @@ void insertNode(Node*& head, Item& newData) {
     return;
 }
 
+ //根据编号删除一条数据
+void deleteNode(Node*& head, int id){
+    Node* p = head;
+
+    // 找到目标节点的前一个节点
+    while (p->next != NULL && p->next->data.id != id) {
+        p = p->next;
+    }
+
+    // 没有找到
+    if (p->next == NULL) {
+        cout << "没有找到该记录！" << endl;
+        return;
+    }
+
+    // 保存目标节点
+    Node* temp = p->next;
+
+    // 修改指针，跳过目标节点
+    p->next = temp->next;
+
+    // 释放内存
+    delete temp;
+
+    cout << "删除成功！" << endl;
+    return;
+}
