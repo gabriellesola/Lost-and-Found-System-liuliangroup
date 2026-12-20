@@ -10,7 +10,7 @@
 
 ## 编译运行方法
 
-**运行环境：** GCC 编译器。
+**运行环境：** G++ 编译器。
 
 **克隆项目：**
 
@@ -20,7 +20,7 @@ cd Lost-and-Found-System-liuliangroup
 **编译命令：**
 
 ```bash
-gcc src/*.c -o lost_found
+g++ src/*.c -o lost_found
 ```
 
 **运行命令：**
