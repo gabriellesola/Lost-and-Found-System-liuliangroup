@@ -1,37 +1,4 @@
-// item.h
-#ifndef ITEM_H
-#define ITEM_H
-#include <iostream>
-#include <string>
-using namespace std;
-// 失物招领记录
-struct Item {
-    int id;
-    string type; //
-    string name;
-    string category;
-    string description;
-    string location;
-    string date;
-    string status;
-    string contact;
-    string remark;
-};
-// 单链表节点
-struct Node {
-    Item data;
-    Node *next;
-};
-#endif
-
-// 需编写函数声明
-void insertNode(Node*& head, Item& newData); //插入一条新数据到链表尾
-void deleteNode(Node*& head, int id); //根据编号删除一条数据
-void freeList(Node* head); //释放整条链表的内存
-
-//需要额外用到的函数
-Node* findNodeById(Node* head, int id);
-
+#include "list.h"
 
 // 增加一条记录，采用尾插法
 void insertNode(Node*& head, Item& newData) {
