@@ -49,15 +49,20 @@ void deleteNode(Node*& head, int id){
         return;
     }
 
-    // 保存目标节点
-    Node* temp = p->next;
-
-    // 修改指针，跳过目标节点
-    p->next = temp->next;
-
-    // 释放内存
-    delete temp;
+    Node* temp = p->next;    // 保存目标节点
+    p->next = temp->next;    //修改指针
+    delete temp;             //释放内存
 
     cout << "删除成功！" << endl;
     return;
+}
+
+//释放整条链表的内存
+void freeList(Node* head) {
+    Node* p = head;
+    while (p != NULL) {
+        Node* temp = p;
+        p = p->next;
+        delete temp;
+    }
 }
