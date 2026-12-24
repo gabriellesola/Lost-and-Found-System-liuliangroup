@@ -1,6 +1,9 @@
 #ifndef SMART_SEARCH_H
 #define SMART_SEARCH_H
 #include "item.h"
+#include <sstream>
+#include <limits>
+#include <algorithm>
 
 //同义词库
 struct SynonymGroup {
