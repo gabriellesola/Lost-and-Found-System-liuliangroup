@@ -6,6 +6,40 @@
 #include<iostream>
 using namespace std;
 
+void saveToFile(Node* head, const string& filename)
+{
+    // 创建输出文件流
+    ofstream outFile(filename);
+    // 判断打开失败
+    if (!outFile)
+    {
+        cout << "无法打开文件进行写入！" << endl;
+        return;
+    }
+    // 带头结点，从第一个有效节点开始
+    Node* p = head->next;
+    // 遍历链表，直到节点为空
+    while (p != NULL)
+    {
+        // 按顺序用tab分隔全部 10 个字段
+        outFile << p->data.id << "    "
+                << p->data.type << "    "
+                << p->data.name << "    "
+                << p->data.category << "    "
+                << p->data.description << "    "
+                << p->data.location << "    "
+                << p->data.date << "    "
+                << p->data.status << "    "
+                << p->data.contact << "    "
+                << p->data.remark << endl;
+        p = p->next;
+    }
+    // 关闭文件流
+    outFile.close();
+    cout << "数据已保存到文件：" << filename << endl;
+}
+
+
 void loadFromFile(Node*& head, string filename)
 {
     // 定义输入文件流并打开指定文件
