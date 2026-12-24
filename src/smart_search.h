@@ -42,6 +42,7 @@ void searchItems(
     string color,
     string type,
     Date date,
+    int ifdate,
     SearchResult results[]
 );//搜索打分函数
 int checkDay(int year, int month, int day);//日期合法性

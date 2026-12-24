@@ -56,6 +56,7 @@ void searchItems(
     string color,
     string type,
     Date date,
+    bool ifdate,
     SearchResult results[]
 ){
 
@@ -64,21 +65,22 @@ void searchItems(
 
 while (p != NULL){
     // 1. 只搜索指定日期以后的，且链表按日期从近到远顺序排序
-    stringstream ss(p->data.date);
-    char dash;
-    ss >> year >> dash >> month >> dash >> day;
-    if (date.year > year) {
+    if(ifdate){
+        stringstream ss(p->data.date);
+        char dash;
+        ss >> year >> dash >> month >> dash >> day;
+        if (date.year > year) {
         break;
+        }
+        else if (date.year == year && date.month > month){
+            break;
+        }
+        else if (date.month == month && date.day > day){
+            break;
     }
-    else if (date.year == year && date.month > month){
-        break;
     }
-    else if (date.month == month && date.day > day){
-        break;
-    }
-    
     // 2. 只搜索待办且名称匹配的记录
-    if (p->data.status == "ACTIVE" && p->data.category == type && !matchName(p->data, name)){
+    if (p->data.status == "ACTIVE" && p->data.type == type && !matchName(p->data, name)){
         p = p->next;
         continue;
     }
@@ -86,13 +88,11 @@ while (p != NULL){
     // 3. 计算辅助条件
     int score = 60;
 
-    if (!location.empty() &&
-        matchLocation(p->data, location)){
+    if (location.empty() || matchLocation(p->data, location)){
         score += 15;
     }
 
-    if (!color.empty() &&
-        matchColor(p->data, color)){
+    if (color.empty() || matchColor(p->data, color)){
         score += 25;
     }
 
@@ -109,10 +109,8 @@ while (p != NULL){
 }
 
 //日期合法性
-int checkDay(int year, int month, int day)
-{
-    if (month < 1 || month > 12)   // 月份小于1或者大于12，无效
-    {
+int checkDay(int year, int month, int day){
+    if (month < 1 || month > 12){   // 月份小于1或者大于12，无效
         cout << "无效日期！请重新输入正常日期" << endl;
         return 0;  // 直接退出函数
     }
@@ -120,30 +118,24 @@ int checkDay(int year, int month, int day)
     int maxDay;  // 保存该月份最大天数，用于日期校验
 
     // 判断当月最大天数
-    if (month == 2)
-    {
+    if (month == 2){
         // 闰年判断：能被4整除但不能被100整除，或者能被400整除
-        if ((year % 100 != 0 && year % 4 == 0) || (year % 400 == 0))
-        {
+        if ((year % 100 != 0 && year % 4 == 0) || (year % 400 == 0)){
             maxDay = 29;
         }
-        else
-        {
+        else{
             maxDay = 28;
         }
     }
-    else if (month == 4 || month == 6 || month == 9 || month == 11)
-    {
+    else if (month == 4 || month == 6 || month == 9 || month == 11){
         maxDay = 30;
     }
-    else
-    {
+    else{
         maxDay = 31;
     }
 
     // 判断日期是否超出当月最大天数，或者day小于1
-    if (day < 1 || day > maxDay)
-    {
+    if (day < 1 || day > maxDay){
         cout << "无效日期！请重新输入正常日期" << endl;
         return 0;
     }
@@ -160,8 +152,9 @@ void smartSearchItems(Node*& head){
     string location;
     string color;
     Date date;
-    int dateOk;
+    int ifdate;
     SearchResult results[100];
+    string dateInput;
     
     //输入类型
     cout << "\n======== 搜索窗口 ========" << "\n";
@@ -191,23 +184,39 @@ void smartSearchItems(Node*& head){
     getline(cin,location);
     cin.ignore();
 
-    //输入日期
-    cout << "请输入查询的最远时间范围(选填，输入(年 月 日)，不填直接回车跳过)：";
+    //输入日期  
+    cout << "请输入最远查询日期(选填, 输入(年 月 日), 不填直接回车跳过)：";
     while(1){
-        while (!(cin >> date.year >> date.month >> date.day) || !(cin.peek() == '\n')){
-            cout << "输入格式错误，请重新输入三个整数（年 月 日）：";
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        }
-        dateOk = checkDay(date.year, date.month, date.day);
-        if (dateOk){
+        getline(cin, dateInput);
+
+        if (dateInput.empty()) {
+            date.year = 0;
+            date.month = 0;
+            date.day = 0;
+            ifdate = 0;
             break;
         }
-        cout << "输入日期错误，请重新输入合法日期（年 月 日）："; 
+        else {
+            ifdate = 1;
+            stringstream ss(dateInput);
+            char extra;
+
+            if (!(ss >> date.year >> date.month >> date.day) || (ss >> extra)) {
+                ss.clear();
+                ss.str(dateInput);
+                cout << "日期格式错误，请重新输入（年 月 日）：";
+            }
+            else{
+                if(!checkDay(date.year, date.month, date.day)){
+                    cout << "输入日期错误，请重新输入合法日期（年 月 日）："; 
+                }
+                else break;
+            }
+        }
     }
 
     //搜索打分
-    searchItems(head,name,location,color,type,date,results);
+    searchItems(head,name,location,color,type,date,ifdate,results);
     
     //计算临时储存数组长度，即搜索结果数据量
     int len = int(sizeof(results)/sizeof(results[0]));
