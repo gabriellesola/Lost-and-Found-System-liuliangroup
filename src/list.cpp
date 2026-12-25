@@ -11,12 +11,6 @@ void insertNode(Node*& head, Item& newData) {
     
     // 创建新节点
     Node* newNode = new Node;
-
-    if (newNode == NULL) {
-        cout << "内存分配失败！" << endl;
-        return;
-    }
-
     newNode->data = newData;
     newNode->next = NULL;
 
