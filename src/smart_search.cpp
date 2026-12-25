@@ -1,6 +1,16 @@
 #include "smart_search.h"
 //名称匹配函数
 bool matchName(Item& item, string name){
+    SynonymGroup synonymTable[] = {
+    {"雨伞", {"伞", "折叠伞", "遮阳伞"}},
+    {"蓝牙耳机", {"无线耳机", "耳机"}},
+    {"钱包", {"皮夹", "钱夹"}},
+    {"钥匙串", {"钥匙", "钥匙扣"}},
+    {"手表",{"腕表", "电子表", "机械表", "智能手表"}},
+    {"笔记本电脑", {"笔记本", "电脑", "笔电"}},
+    {"水杯", {"杯子", "保温杯", "水壶"}},
+    {"校园卡", {"学生卡","一卡通"}}
+};
     if (name.empty())
         return true;
 
@@ -49,7 +59,7 @@ bool matchColor(Item& item, string color){
 
 
 //搜索打分函数
-void searchItems(
+int searchItems(
     Node*& head,
     string name,
     string location,
@@ -75,12 +85,12 @@ while (p != NULL){
         else if (date.year == year && date.month > month){
             break;
         }
-        else if (date.month == month && date.day > day){
+        else if (date.year == year && date.month == month && date.day > day){
             break;
     }
     }
     // 2. 只搜索待办且名称匹配的记录
-    if (p->data.status == "ACTIVE" && p->data.type == type && !matchName(p->data, name)){
+    if (p->data.status != "ACTIVE" || p->data.type != type || !matchName(p->data, name)){
         p = p->next;
         continue;
     }
@@ -106,6 +116,7 @@ while (p != NULL){
     if (i>=100) break;
     p = p->next;
 }
+    return i;
 }
 
 //日期合法性
@@ -153,9 +164,8 @@ void smartSearchItems(Node*& head){
     string color;
     Date date;
     int ifdate;
-    SearchResult results[100];
+    SearchResult results[100];//只保存100条搜索结果
     string dateInput;
-    
     //输入类型
     cout << "\n======== 搜索窗口 ========" << "\n";
     cout << "请输入搜索类型(1-lost 2-found)：";
@@ -165,24 +175,21 @@ void smartSearchItems(Node*& head){
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     } 
-    if (tychoose = 1) type = "LOST";
+    if (tychoose == 1) type = "LOST";
     else type = "FOUND";
     cin.ignore();
     
     //输入名称
     cout << "请输入物品名称：";
     getline(cin,name);
-    cin.ignore();
 
     //输入颜色
     cout << "请输入物品颜色(选填，不填直接回车跳过)：";
     getline(cin,color);
-    cin.ignore();
 
     //输入地点
     cout << "请输入地点信息(选填，不填直接回车跳过)：";
     getline(cin,location);
-    cin.ignore();
 
     //输入日期  
     cout << "请输入最远查询日期(选填, 输入(年 月 日), 不填直接回车跳过)：";
@@ -215,11 +222,8 @@ void smartSearchItems(Node*& head){
         }
     }
 
-    //搜索打分
-    searchItems(head,name,location,color,type,date,ifdate,results);
-    
-    //计算临时储存数组长度，即搜索结果数据量
-    int len = int(sizeof(results)/sizeof(results[0]));
+    //搜索打分,并且传回搜索结果数据量
+    int len = searchItems(head,name,location,color,type,date,ifdate,results);
     
     //按匹配度和日期排序
     stable_sort(results, results + len, [](const SearchResult &a, const SearchResult &b) {
