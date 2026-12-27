@@ -1,17 +1,3 @@
-#ifndef SEARCH_H // 防止重复包含头文件(if not defined)
-#define SEARCH_H // 定义头文件
-
-#include "item.h"
-
-// 根据id查找，找到返回节点指针，找不到返回 nullptr
-Node* findNodeById(Node* head, int id);
-
-// 根据物品名称查找，找到返回节点指针，找不到返回 nullptr
-Node* findNodeByName(Node* head, std::string name);
-
-#endif // 结束#ifndef的条件范围
-
-
 #include "search.h"
 #include <string>
 
@@ -29,7 +15,7 @@ Node* findNodeById(Node* head, int id)
     return nullptr;
 }
 
-Node* findNodeByName(Node* head, std::string name)
+Node* findNodeByName(Node* head, string name)
 {
     Node* p = head; 
     while (p != nullptr)

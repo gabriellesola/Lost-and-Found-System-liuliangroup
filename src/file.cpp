@@ -1,19 +1,16 @@
-#include"file.h"
-#include"item.h"
-#include"list.h"
-#include<fstream>
-#include<string>
-#include<iostream>
-using namespace std;
+#include "file.h"
+#include "list.h"
+#include <fstream>
+#include <iostream>
 
-void saveToFile(Node* head, const string& filename)
+void saveToFile(Node* head, string filename)
 {
     // 创建输出文件流
     ofstream outFile(filename);
     // 判断打开失败
     if (!outFile)
     {
-        cout << "无法打开文件进行写入！" << endl;
+        cout << "无法打开文件！" << endl;
         return;
     }
     // 带头结点，从第一个有效节点开始
@@ -22,17 +19,17 @@ void saveToFile(Node* head, const string& filename)
     while (p != NULL)
     {
         // 按顺序用tab分隔全部 10 个字段
-        outFile << p->data.id << "    "
-                << p->data.type << "    "
-                << p->data.name << "    "
-                << p->data.category << "    "
-                << p->data.description << "    "
-                << p->data.location << "    "
-                << p->data.date << "    "
-                << p->data.status << "    "
-                << p->data.contact << "    "
+        outFile << p->data.id << "\t"
+                << p->data.type << "\t"
+                << p->data.name << "\t"
+                << p->data.category << "\t"
+                << p->data.description << "\t"
+                << p->data.location << "\t"
+                << p->data.date << "\t"
+                << p->data.status << "\t"
+                << p->data.contact << "\t"
                 << p->data.remark << endl;
-        p = p->next;
+                p = p->next;
     }
     // 关闭文件流
     outFile.close();
@@ -70,47 +67,47 @@ void loadFromFile(Node*& head, string filename)
         size_t nextPos;
 
         // 1. 拆分 id
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.id = stoi(line.substr(pos, nextPos - pos));
         pos = nextPos + 1;
 
         // 2. 拆分 type
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.type = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 3. 拆分 name
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.name = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 4. 拆分 category
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.category = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 5. 拆分 description
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.description = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 6. 拆分 location
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.location = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 7. 拆分 date
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.date = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 8. 拆分 status
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.status = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 
         // 9. 拆分 contact
-        nextPos = line.find('   ', pos);
+        nextPos = line.find('\t', pos);
         tempItem.contact = line.substr(pos, nextPos - pos);
         pos = nextPos + 1;
 

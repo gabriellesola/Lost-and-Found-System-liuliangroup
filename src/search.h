@@ -4,6 +4,6 @@
 
 Node* findNodeById(Node* head, int id);
 Node* findNodeByName(Node* head, string name);
-void printOneItem(Item item);
+
 
 #endif
