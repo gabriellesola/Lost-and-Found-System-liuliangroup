@@ -15,7 +15,7 @@ vector<Node*> findNodeById(Node* head, int id)
         }
         p = p->next; // 移动指针p到下一个节点
     }
-    return res;
+    return res;  
 }
 
 vector<Node*> findNodeByName(Node* head, string name)
