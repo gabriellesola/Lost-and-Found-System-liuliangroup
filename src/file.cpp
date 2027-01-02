@@ -2,12 +2,66 @@
 #include "list.h"
 #include <fstream>
 #include <iostream>
+#include <sstream>   // stringstream，用来分割字符串
+#include <cctype>    // isdigit 判断字符是不是数字
+#include <vector>    // vector 存分割出来的字段
+
+// 辅助函数：按 Tab '\t' 把一行切成多个字段，放进 vector
+static vector<string> splitTab(const string &line)
+{
+    vector<string> parts;   // 用来存放切出来的每一小段
+    stringstream ss(line);  // 把字符串变成“流”，方便按分隔符读取
+    string token;
+    // 一直读，遇到 Tab 就停下，取出一段
+    while (getline(ss, token, '\t'))
+    {
+        parts.push_back(token);
+    }
+    return parts;
+}
+
+// 辅助函数：简单校验日期格式是不是 YYYY-MM-DD
+static bool checkDate(const string &d)
+{
+    // 长度必须是 10，例如 2026-12-30
+    if (d.size() != 10)
+        return false;
+    // 第 5 位、第 8 位必须是 '-'
+    if (d[4] != '-' || d[7] != '-')
+        return false;
+    // 其余位置必须是数字
+    for (int i = 0; i < 10; ++i)
+    {
+        if (i == 4 || i == 7)
+            continue;
+        if (!isdigit(d[i]))
+            return false;
+    }
+    return true;
+}
+
+// 辅助函数：安全把字符串转成编号 id
+// 比如 "123" 成功；"12abc" 失败
+static bool parseId(const string &s, int &outId)
+{
+    size_t pos;
+    // stoi 转换，pos 记录转换到第几个字符
+    outId = stoi(s, &pos);
+    // 如果转换完刚好到字符串末尾，代表全部都是数字
+    return pos == s.size();
+}
 
 void saveToFile(Node* head, string filename)
 {
+    // 如果头指针是空，直接退出，防止崩溃
+    if (head == NULL)
+    {
+        cout << "链表头为空，无法保存！" << endl;
+        return;
+    }
     // 创建输出文件流
     ofstream outFile(filename);
-    // 判断打开失败
+    // 判断打开失败（权限不足、路径错误）
     if (!outFile)
     {
         cout << "无法打开文件！" << endl;
@@ -29,7 +83,14 @@ void saveToFile(Node* head, string filename)
                 << p->data.status << "\t"
                 << p->data.contact << "\t"
                 << p->data.remark << endl;
-                p = p->next;
+        // 写完一行之后检查有没有写入失败
+        if (!outFile)
+        {
+            cout << "写入文件发生错误！" << endl;
+            outFile.close();
+            return;
+        }
+        p = p->next;
     }
     // 关闭文件流
     outFile.close();
@@ -39,84 +100,100 @@ void saveToFile(Node* head, string filename)
 
 void loadFromFile(Node*& head, string filename)
 {
-    // 定义输入文件流并打开指定文件
+    // 第一步：先清空旧链表，防止上次残留数据
+    clearList(head);
+
+    // ifstream：输入文件流，用来读文件
     ifstream inFile(filename);
-    // 判断文件是否打开失败（不存在/权限问题）
+    // 文件打不开：不存在、权限不够
     if (!inFile)
     {
         cout << "文件打开失败：" << filename << endl;
         return;
     }
 
-    // 用来保存读取到的一整行文本
-    string line;
-    // 循环：只要还能读到一行，就继续
+    string line;   // 保存读到的一整行
+    int lineNo = 0;// 记录当前是第几行，报错提示用
+    // getline 循环，一行一行读，读到文件末尾停止
     while (getline(inFile, line))
     {
-        // 跳过空行
+        lineNo++;
+
+        // 如果是空行，直接跳过，不处理
         if (line.empty())
+            continue;
+
+        // 把这一行按 Tab 切分成各个字段
+        vector<string> fields = splitTab(line);
+        // 必须正好 10 个字段，多了少了都格式错误
+        if (fields.size() != 10)
         {
+            cout << "第 " << lineNo << " 行：字段数量不对，跳过" << endl;
             continue;
         }
 
-        // 准备临时物品结构体，存放拆分出来的一条记录
-        Item tempItem;
-        // 记录当前分割位置
-        size_t pos = 0;
-        // 用来保存每次找到tab的下标
-        size_t nextPos;
+        Item temp;   // 临时存放本条记录
+        int id;
+        // 校验编号是不是合法整数
+        if (!parseId(fields[0], id))
+        {
+            cout << "第 " << lineNo << " 行：编号不是合法整数，跳过" << endl;
+            continue;
+        }
+        temp.id = id;
 
-        // 1. 拆分 id
-        nextPos = line.find('\t', pos);
-        tempItem.id = stoi(line.substr(pos, nextPos - pos));
-        pos = nextPos + 1;
+        string type = fields[1];
+        // type 只能是 LOST 或者 FOUND
+        if (type != "LOST" && type != "FOUND")
+        {
+            cout << "第 " << lineNo << " 行：type 只能是 LOST / FOUND，跳过" << endl;
+            continue;
+        }
+        temp.type = type;
 
-        // 2. 拆分 type
-        nextPos = line.find('\t', pos);
-        tempItem.type = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
+        // 普通文本字段直接赋值，不做额外校验
+        temp.name = fields[2];
+        temp.category = fields[3];
+        temp.description = fields[4];
+        temp.location = fields[5];
 
-        // 3. 拆分 name
-        nextPos = line.find('\t', pos);
-        tempItem.name = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
+        // 校验日期格式
+        if (!checkDate(fields[6]))
+        {
+            cout << "第 " << lineNo << " 行：日期格式错误，要求 YYYY-MM-DD，跳过" << endl;
+            continue;
+        }
+        temp.date = fields[6];
 
-        // 4. 拆分 category
-        nextPos = line.find('\t', pos);
-        tempItem.category = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
+        string status = fields[7];
+        // status 只能是 ACTIVE 或者 RESOLVED
+        if (status != "ACTIVE" && status != "RESOLVED")
+        {
+            cout << "第 " << lineNo << " 行：status 只能是 ACTIVE / RESOLVED，跳过" << endl;
+            continue;
+        }
+        temp.status = status;
 
-        // 5. 拆分 description
-        nextPos = line.find('\t', pos);
-        tempItem.description = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
+        temp.contact = fields[8];
+        temp.remark = fields[9];
 
-        // 6. 拆分 location
-        nextPos = line.find('\t', pos);
-        tempItem.location = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
-
-        // 7. 拆分 date
-        nextPos = line.find('\t', pos);
-        tempItem.date = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
-
-        // 8. 拆分 status
-        nextPos = line.find('\t', pos);
-        tempItem.status = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
-
-        // 9. 拆分 contact
-        nextPos = line.find('\t', pos);
-        tempItem.contact = line.substr(pos, nextPos - pos);
-        pos = nextPos + 1;
-
-        // 10. 最后一段 remark，后面没有tab直接取到末尾
-        tempItem.remark = line.substr(pos);
-
-        // 调用 B 写好的插入函数，把这条记录放进链表
-        insertNode(head, tempItem);
+        // 全部校验通过，调用你链表的插入函数放进链表
+        insertNode(head, temp);
     }
-    // 关闭文件流
-    inFile.close();
+
+    inFile.close();  // 关闭读文件流
+    cout << "文件读取完成" << endl;
+}
+
+void clearList(Node* &head)
+{
+    // 头结点保留，删除后面所有数据节点
+    Node* p = head->next;
+    while (p != nullptr)
+    {
+        Node* del = p;   // 保存要删的节点
+        p = p->next;     // 先走到下一个，不然找不到了
+        delete del;      // 释放内存
+    }
+    head->next = nullptr; // 头结点后面置空，链表清空
 }
