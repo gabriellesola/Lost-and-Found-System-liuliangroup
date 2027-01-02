@@ -20,7 +20,7 @@ cd Lost-and-Found-System-liuliangroup
 **编译命令：**
 
 ```bash
-g++ src/*.c -o lost_found
+g++ -std=c++11 src/*.cpp -o lost_found
 ```
 
 **运行命令：**
